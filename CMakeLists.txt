@@ -17,15 +17,15 @@ qt_add_qml_module(appivi_hello
     URI ivi_hello
     QML_FILES
         Main.qml
-        QML_FILES Speedometer.qml
-        QML_FILES LinearGauge.qml
-        QML_FILES CenterPanel.qml
-        QML_FILES StatusBar.qml
-        QML_FILES WarningLight.qml
-        QML_FILES TelltalePanel.qml
-        QML_FILES AdasPanel.qml
-        QML_FILES
-        QML_FILES EqsDial.qml
+        Speedometer.qml
+        LinearGauge.qml
+        CenterPanel.qml
+        StatusBar.qml
+        WarningLight.qml
+        TelltalePanel.qml
+        AdasPanel.qml
+        ArcGauge.qml
+        EqsDial.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
