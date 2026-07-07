@@ -1,0 +1,29 @@
+# https://docs.devin.ai/onboard-devin/environment-yaml
+# One-time setup (e.g., install system tools, global CLIs).
+initialize: |
+  pip install aqtinstall
+  if [ ! -d /home/ubuntu/Qt/6.5.3/gcc_64 ]; then
+    aqt install-qt linux desktop 6.5.3 gcc_64 -m qtwebsockets -O /home/ubuntu/Qt
+  fi
+  echo "CMAKE_PREFIX_PATH=/home/ubuntu/Qt/6.5.3/gcc_64" >> $ENVRC
+# Install project dependencies (runs during builds, surfaced to agent at session start).
+maintenance: |
+  # No project package manager; Qt is installed once in initialize.
+  true
+knowledge:
+  - name: build
+    contents: |
+      cmake -B build -DCMAKE_PREFIX_PATH=/home/ubuntu/Qt/6.5.3/gcc_64 .
+      cmake --build build
+  - name: run
+    contents: |
+      # Needs an X display; connects to ws://localhost:5555 for live CAN data.
+      DISPLAY=:0 QT_QPA_PLATFORM=xcb ./build/appivi_hello
+  - name: lint
+    contents: |
+      /home/ubuntu/Qt/6.5.3/gcc_64/bin/qmllint -I /home/ubuntu/Qt/6.5.3/gcc_64/qml *.qml
+  - name: notes
+    contents: |
+      SocketCAN/vcan0 is unavailable in the container, so the backend ECUs +
+      gateway can't run. Feed the cluster JSON (DBC signal names) over
+      ws://localhost:5555 to exercise live-data + failover behaviour.  
