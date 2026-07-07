@@ -445,6 +445,7 @@ Window {
 
     // ── HANDS OFF WHEEL warning ──
     Rectangle {
+        id: hooWarning
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: root.collisionWarning > 0 ? 120 : 40
@@ -458,7 +459,7 @@ Window {
         border.width: 1
 
         SequentialAnimation on opacity {
-            running: parent.visible
+            running: hooWarning.visible
             loops: Animation.Infinite
             NumberAnimation { from: 1.0; to: 0.5; duration: 400 }
             NumberAnimation { from: 0.5; to: 1.0; duration: 400 }
