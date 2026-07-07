@@ -37,9 +37,11 @@ Item {
     }
 
     readonly property color driveModeColor:
-        driveMode === "SPORT" ? "#ff5252"
-        : driveMode === "ECO" ? "#00c896"
-        : "#00ADEF"
+        driveMode === "SPORT" ? "#ff2d2d"
+        : driveMode === "SPORT+" ? "#ff0066"
+        : driveMode === "ECO" ? "#00e68a"
+        : driveMode === "INDIVIDUAL" ? "#e8a87c"
+        : "#00d4ff"
 
     // ── Left turn signal ──
     Text {
@@ -86,12 +88,12 @@ Item {
     // ── Center: drive mode ──
     Text {
         anchors.centerIn: parent
-        text: root.driveMode
+        text: "\u2605 EQ " + root.driveMode
         color: root.driveModeColor
         font.family: "Bahnschrift"
-        font.pixelSize: 13
+        font.pixelSize: 14
         font.weight: Font.Medium
-        font.letterSpacing: 2
+        font.letterSpacing: 2.5
     }
 
     // ── Integrated controls (right side, before turn signal) ──

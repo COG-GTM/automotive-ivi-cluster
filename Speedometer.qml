@@ -67,6 +67,19 @@ Item {
     }
 
     Rectangle {
+        width: parent.width + 44
+        height: parent.height + 44
+        radius: width / 2
+        anchors.centerIn: parent
+        color: "transparent"
+        border.color: root.accentColor
+        border.width: 2
+        opacity: 0.06
+        Behavior on border.color { ColorAnimation { duration: 400 } }
+        Behavior on opacity { NumberAnimation { duration: 400 } }
+    }
+
+    Rectangle {
         anchors.fill: parent
         radius: width / 2
         color: "#0d1117"

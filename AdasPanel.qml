@@ -70,9 +70,11 @@ Item {
                    font.family: "Bahnschrift"; font.pixelSize: 9; font.letterSpacing: 1.2 }
             Text { anchors.horizontalCenter: parent.horizontalCenter
                    text: root.driveMode
-                   color: root.driveMode === "SPORT" ? "#ff5252"
-                        : root.driveMode === "ECO" ? "#00c896"
-                        : "#00ADEF"
+                   color: root.driveMode === "SPORT" ? "#ff2d2d"
+                        : root.driveMode === "SPORT+" ? "#ff0066"
+                        : root.driveMode === "ECO" ? "#00e68a"
+                        : root.driveMode === "INDIVIDUAL" ? "#e8a87c"
+                        : "#00d4ff"
                    font.family: "Bahnschrift"; font.pixelSize: 14
                    font.weight: Font.Medium; font.letterSpacing: 1.5 }
         }
