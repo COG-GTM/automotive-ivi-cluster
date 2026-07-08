@@ -37,10 +37,10 @@ Item {
     }
 
     readonly property color driveModeColor:
-        driveMode === "SPORT" ? "#ff2d2d"
-        : driveMode === "SPORT+" ? "#ff0066"
-        : driveMode === "ECO" ? "#00e68a"
-        : driveMode === "INDIVIDUAL" ? "#e8a87c"
+        driveMode === "SPORT" ? "#2979ff"
+        : driveMode === "SPORT+" ? "#0d47ff"
+        : driveMode === "ECO" ? "#00b4d8"
+        : driveMode === "INDIVIDUAL" ? "#5c8dff"
         : "#00d4ff"
 
     // ── Left turn signal ──
