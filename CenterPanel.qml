@@ -10,6 +10,7 @@ Item {
     property real tripDistance: 328.4
     property color accentColor: "#00c896"
     property color borderAccent: "#262d3d"
+    property color modeAccent: "#00d4ff"
 
     implicitWidth: 300
     implicitHeight: 400
@@ -21,6 +22,42 @@ Item {
         border.color: root.borderAccent
         border.width: 1.5
         Behavior on border.color { ColorAnimation { duration: 400 } }
+    }
+
+    Canvas {
+        id: cpStar
+        anchors.centerIn: parent
+        width: 80
+        height: 80
+        opacity: 0.06
+        z: 0
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var cx = width / 2, cy = height / 2, r = 30
+            ctx.beginPath()
+            for (var i = 0; i < 3; i++) {
+                var angle = (i * 120 - 90) * Math.PI / 180
+                var x = cx + Math.cos(angle) * r
+                var y = cy + Math.sin(angle) * r
+                if (i === 0) ctx.moveTo(x, y)
+                else ctx.lineTo(x, y)
+            }
+            ctx.closePath()
+            ctx.strokeStyle = root.modeAccent
+            ctx.lineWidth = 1
+            ctx.stroke()
+            ctx.beginPath()
+            ctx.arc(cx, cy, r + 3, 0, Math.PI * 2)
+            ctx.strokeStyle = root.modeAccent
+            ctx.lineWidth = 0.5
+            ctx.stroke()
+        }
+        Connections {
+            target: root
+            function onModeAccentChanged() { cpStar.requestPaint() }
+        }
+        Component.onCompleted: requestPaint()
     }
 
     Column {

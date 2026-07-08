@@ -7,7 +7,7 @@ Window {
     width: 1280
     height: 850
     visible: true
-    title: "IVI Cluster - Full Cockpit"
+    title: "Mercedes-EQ Digital Cockpit"
 
     // ── Engine signals (from Engine_ECU) ──
     property real engineRpm: 800
@@ -58,7 +58,7 @@ Window {
     // ── UI state ──
     property bool useMph: false
     property bool showStimulator: true
-    property string currentTheme: "Carbon"
+    property string currentTheme: "Mercedes-EQ"
     property string driveMode: "COMFORT"
 
     // ── Live data source: CAN BRIDGE via WebSocket ──
@@ -115,6 +115,7 @@ Window {
                 if (d.RelativeSpeed      !== undefined) root.relativeSpeed      = d.RelativeSpeed
                 if (d.CollisionWarning   !== undefined) root.collisionWarning   = d.CollisionWarning
                 if (d.LeadVehiclePresent !== undefined) root.leadVehiclePresent = d.LeadVehiclePresent === 1
+                if (d.DriveMode !== undefined) root.driveMode = d.DriveMode
             } catch (e) {
                 console.log("JSON parse error:", e)
             }
@@ -155,6 +156,7 @@ Window {
 
     // ── Theme system ──
     readonly property var themes: {
+        "Mercedes-EQ": { bg1: "#050810", bg2: "#080c18", bg3: "#030508", trim: "#8c9baf" },
         "Carbon":   { bg1: "#070a10", bg2: "#0a0d14", bg3: "#050709", trim: "#3a4254" },
         "Midnight": { bg1: "#000814", bg2: "#001a2e", bg3: "#000408", trim: "#1e5fa3" },
         "Royal":    { bg1: "#0a0118", bg2: "#1a0533", bg3: "#050010", trim: "#7a4cd3" },
@@ -165,9 +167,11 @@ Window {
     readonly property var theme: themes[currentTheme] || themes["Carbon"]
 
     readonly property color modeAccent:
-        driveMode === "SPORT" ? "#ff5252"
-        : driveMode === "ECO" ? "#00c896"
-        : "#00ADEF"
+        driveMode === "SPORT" ? "#2979ff"
+        : driveMode === "SPORT+" ? "#0d47ff"
+        : driveMode === "ECO" ? "#00b4d8"
+        : driveMode === "INDIVIDUAL" ? "#5c8dff"
+        : "#00d4ff"
 
     readonly property bool fuelWarning: fuelLevel < 15
     readonly property bool coolantWarning: coolantTemp > 110
@@ -251,7 +255,7 @@ Window {
         ComboBox {
             id: themePicker
             width: 120; height: 28
-            model: ["Carbon", "Midnight", "Royal", "Crimson", "Ember", "Forest"]
+            model: ["Mercedes-EQ", "Carbon", "Midnight", "Royal", "Crimson", "Ember", "Forest"]
             currentIndex: 0
             onCurrentTextChanged: root.currentTheme = currentText
             opacity: hovered ? 1.0 : 0.6
@@ -354,6 +358,7 @@ Window {
                 tripDistance: 328.4
                 accentColor: root.modeAccent
                 borderAccent: root.theme.trim
+                modeAccent: root.modeAccent
             }
 
             Speedometer {
@@ -393,6 +398,123 @@ Window {
             highBeam: root.highBeam
             fogLights: root.fogLights
             borderAccent: root.theme.trim
+        }
+
+        // ── Mercedes Ambient Lighting Strip ──
+        Item {
+            width: parent.width
+            height: 12
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width * 0.85
+                height: 10
+                radius: 5
+                color: "transparent"
+                border.color: root.modeAccent
+                border.width: 2
+                opacity: ambientPulse.ambientOp * 0.3
+                Behavior on border.color { ColorAnimation { duration: 400 } }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width * 0.8
+                height: 6
+                radius: 3
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 0.2; color: root.modeAccent }
+                    GradientStop { position: 0.5; color: root.modeAccent }
+                    GradientStop { position: 0.8; color: root.modeAccent }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+                opacity: ambientPulse.ambientOp * (0.4 + root.throttlePct / 100 * 0.4)
+                Behavior on opacity { NumberAnimation { duration: 150 } }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width * 0.7
+                height: 2
+                radius: 1
+                color: root.modeAccent
+                opacity: ambientPulse.ambientOp * 0.8
+                Behavior on color { ColorAnimation { duration: 400 } }
+            }
+        }
+
+        Item {
+            id: ambientPulse
+            property real ambientOp: 0.5
+            SequentialAnimation on ambientOp {
+                running: true
+                loops: Animation.Infinite
+                NumberAnimation {
+                    from: 0.3; to: 0.85
+                    duration: root.driveMode === "SPORT+" ? 600 : root.driveMode === "SPORT" ? 900 : 1800
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    from: 0.85; to: 0.3
+                    duration: root.driveMode === "SPORT+" ? 600 : root.driveMode === "SPORT" ? 900 : 1800
+                    easing.type: Easing.InOutSine
+                }
+            }
+        }
+    }
+
+    // ── Mercedes Three-Pointed Star Watermark ──
+    Canvas {
+        id: mercedesStar
+        anchors.centerIn: parent
+        width: 120
+        height: 120
+        z: 1
+        opacity: starPulse.starOp
+
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var cx = width / 2
+            var cy = height / 2
+            var r = width / 2 - 10
+
+            ctx.beginPath()
+            for (var i = 0; i < 3; i++) {
+                var angle = (i * 120 - 90) * Math.PI / 180
+                var x = cx + Math.cos(angle) * r
+                var y = cy + Math.sin(angle) * r
+                if (i === 0) ctx.moveTo(x, y)
+                else ctx.lineTo(x, y)
+            }
+            ctx.closePath()
+            ctx.strokeStyle = root.modeAccent
+            ctx.lineWidth = 1.5
+            ctx.stroke()
+
+            ctx.beginPath()
+            ctx.arc(cx, cy, r + 4, 0, Math.PI * 2)
+            ctx.strokeStyle = root.modeAccent
+            ctx.lineWidth = 1
+            ctx.stroke()
+        }
+
+        onVisibleChanged: requestPaint()
+        Component.onCompleted: requestPaint()
+        Connections {
+            target: root
+            function onModeAccentChanged() { mercedesStar.requestPaint() }
+        }
+    }
+
+    Item {
+        id: starPulse
+        property real starOp: 0.12
+        SequentialAnimation on starOp {
+            running: true
+            loops: Animation.Infinite
+            NumberAnimation { from: 0.08; to: 0.18; duration: 2500; easing.type: Easing.InOutSine }
+            NumberAnimation { from: 0.18; to: 0.08; duration: 2500; easing.type: Easing.InOutSine }
         }
     }
 
@@ -445,6 +567,7 @@ Window {
 
     // ── HANDS OFF WHEEL warning ──
     Rectangle {
+        id: hooWarning
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: root.collisionWarning > 0 ? 120 : 40
@@ -458,7 +581,7 @@ Window {
         border.width: 1
 
         SequentialAnimation on opacity {
-            running: parent.visible
+            running: hooWarning.visible
             loops: Animation.Infinite
             NumberAnimation { from: 1.0; to: 0.5; duration: 400 }
             NumberAnimation { from: 0.5; to: 1.0; duration: 400 }
@@ -522,9 +645,9 @@ Window {
             }
             Column { spacing: 2
                 Text { text: "Mode"; color: "#8a92a8"; font.pixelSize: 9 }
-                ComboBox { width: 90
-                           model: ["ECO","COMFORT","SPORT"]
-                           currentIndex: 1
+                ComboBox { width: 110
+                           model: ["COMFORT","SPORT","SPORT+","ECO","INDIVIDUAL"]
+                           currentIndex: 0
                            onCurrentTextChanged: root.driveMode = currentText }
             }
         }
