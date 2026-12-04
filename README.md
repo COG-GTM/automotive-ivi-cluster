@@ -70,12 +70,13 @@ expected of real automotive HMIs in test rigs.
 - CMake 3.16+
 - A C++ compiler (MinGW 64-bit on Windows, gcc/clang on Linux)
 
-#### Linux (Ubuntu 24.04) setup
+#### Linux (Ubuntu 24.04, x86-64) setup
 
 Ubuntu 24.04's `apt` repositories ship Qt 6.4.2, which does not satisfy the
-`Qt6 6.5` requirement in `CMakeLists.txt`. Install the build/runtime system
-libraries and fetch Qt 6.5.3 (with `qtwebsockets`) using the Qt Online
-Installer or `aqtinstall`:
+`Qt6 6.5` requirement in `CMakeLists.txt`. On x86-64 Ubuntu 24.04, install the
+build/runtime system libraries and fetch Qt 6.5.3 (with `qtwebsockets`) using
+the Qt Online Installer or `aqtinstall` (on ARM64 Linux, install a native
+ARM64 Qt 6.5+ build instead of the `gcc_64` x86-64 kit):
 
 ```bash
 sudo apt-get update
@@ -108,9 +109,11 @@ cmake --build .
 
 Adjust `-DCMAKE_PREFIX_PATH` to point to your Qt 6.5+ kit directory (or omit
 it if `CMAKE_PREFIX_PATH` is already set in your environment or Qt 6.5+ is
-installed in a standard system location). On Linux, running `./appivi_hello`
-requires an active display (for headless environments, install `xvfb` and run
-`xvfb-run -a env QT_QPA_PLATFORM=xcb ./appivi_hello`).
+installed in a standard system location). If you change Qt kits in an existing
+`build` directory, remove `build/CMakeCache.txt` (or delete `build`) before
+re-running `cmake` so CMake does not reuse the cached `Qt6_DIR`. On Linux,
+running `./appivi_hello` requires an active display (for headless environments,
+install `xvfb` and run `xvfb-run -a env QT_QPA_PLATFORM=xcb ./appivi_hello`).
 
 The cluster will start and immediately try to connect to the gateway. If the
 gateway isn't running, the badge will read "NO CAN" and the manual sliders
